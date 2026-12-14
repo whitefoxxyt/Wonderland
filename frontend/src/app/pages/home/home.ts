@@ -71,14 +71,23 @@ import {
     </div>
   `,
   styles: `
-    .hero { display: flex; gap: 24px; align-items: center; margin-bottom: 16px; }
-    .hero p { max-width: 70ch; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .hero { display: flex; gap: 28px; align-items: center; margin-bottom: 18px; padding: 26px; }
+    .hero app-sprite-icon { flex: none; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.5)); }
+    .hero p { max-width: 70ch; margin: 0 0 10px; }
+    .hero strong { color: var(--gold); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .actions a { text-decoration: none; }
     .two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-    ol { padding-left: 20px; margin: 0; display: grid; gap: 8px; }
-    .bestiary { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
-    .bestiary li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .excl { color: #ff3b3b; font-family: var(--pixel); }
+    ol { padding-left: 24px; margin: 0; display: grid; gap: 10px; }
+    ol li::marker { color: var(--gold); font-family: var(--pixel); }
+    em, ol strong { color: var(--blue); font-style: normal; font-weight: 700; }
+    .bestiary { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
+    .bestiary li {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 8px;
+      border: 2px solid transparent; transition: border-color var(--ease), background var(--ease);
+    }
+    .bestiary li:hover { border-color: var(--edge); background: rgba(14, 10, 20, 0.5); }
+    .excl { color: var(--red); font-family: var(--pixel); }
     @media (max-width: 640px) { .hero { flex-direction: column; text-align: center; } .actions { justify-content: center; } }
   `,
 })

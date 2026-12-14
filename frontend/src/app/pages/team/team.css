@@ -1,38 +1,58 @@
-:host { display: grid; gap: 16px; }
+:host { display: grid; gap: 18px; }
 
-.login { max-width: 520px; margin: 40px auto; }
+.login { max-width: 520px; margin: 48px auto; }
 .login form { display: flex; gap: 10px; flex-wrap: wrap; }
 .login input { flex: 1 1 220px; }
 
 .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .head h1 { margin: 0; }
 
-.stats { display: grid; gap: 16px; grid-template-columns: 2fr repeat(3, 1fr); }
-.stat { display: grid; gap: 6px; align-content: start; }
-.stat .label { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-.stat .value { font-family: var(--pixel); font-size: 18px; color: var(--gold); }
+/* Chiffres clés */
+.stats { display: grid; gap: 18px; grid-template-columns: 2fr repeat(3, 1fr); }
+.stat { display: grid; gap: 6px; align-content: start; transition: transform var(--ease); }
+.stat:hover { transform: translate(-2px, -2px); }
+.stat .label { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; color: var(--muted); }
+.stat .value { font-family: var(--mono); font-size: 34px; line-height: 1; color: var(--text); }
+.stat.wide .value { color: var(--gold); text-shadow: 2px 2px 0 var(--red-dark); }
 
+/* Partie en cours */
 .live h2 { display: flex; align-items: center; gap: 12px; }
 .live-grid { display: grid; grid-template-columns: minmax(0, 520px) 1fr; gap: 24px; align-items: start; }
-.last { max-width: 360px; opacity: 0.75; }
-.run-info { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
-.run-info dt { color: var(--muted); font-weight: 700; }
+.last { max-width: 360px; opacity: 0.7; }
+.run-info {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; padding: 12px;
+  background: var(--surface-dark); border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px var(--edge);
+}
+.run-info dt { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; color: var(--muted); padding-top: 5px; }
 .run-info dd { margin: 0; }
-.hearts { color: #ff6b81; letter-spacing: 2px; font-size: 18px; }
+.hearts { color: var(--red); letter-spacing: 3px; font-size: 20px; text-shadow: 2px 2px 0 var(--ink); }
 .gold { color: var(--gold); }
 
-.achievements { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+/* Succès */
+.achievements { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .card {
   display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start;
-  padding: 12px; border-radius: 6px; background: rgba(16, 24, 58, 0.6); border: 2px solid rgba(233, 228, 255, 0.25);
+  padding: 12px;
+  background: var(--surface-dark);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px var(--edge), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  transition: transform var(--ease);
 }
+.card:hover { transform: translate(-2px, -2px); }
 .card p { margin: 4px 0 0; }
-.card.done { border-color: var(--gold); background: rgba(242, 193, 78, 0.12); }
-.icon { font-family: var(--pixel); font-size: 18px; width: 32px; text-align: center; color: var(--muted); }
-.done .icon { color: var(--gold); }
-.riddle { font-style: italic; color: #d9d0ee; }
-.extra { color: var(--blue); font-size: 14px; }
-.points { font-family: var(--pixel); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.card strong { font-family: var(--pixel); font-weight: 400; font-size: 13px; }
+.card.done { background: rgba(242, 193, 78, 0.12); box-shadow: inset 0 0 0 2px var(--gold-dark), 3px 3px 0 rgba(0, 0, 0, 0.45); }
+.card.done strong { color: var(--gold); }
+.icon {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  font-family: var(--pixel); font-size: 16px;
+  color: var(--muted); background: var(--ink); border: 2px solid var(--edge);
+}
+.done .icon { color: var(--ink); background: var(--gold); border-color: var(--ink); }
+.riddle { color: #d9cfe9; }
+.extra { color: var(--blue); }
+.points { font-family: var(--mono); font-size: 20px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.done .points { color: var(--gold); }
 
 .scroll { overflow-x: auto; }
 

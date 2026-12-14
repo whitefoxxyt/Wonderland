@@ -60,7 +60,7 @@
           <tbody>
             @for (r of s.active_runs; track r.id) {
               <tr [class.featured]="r.id === s.featured">
-                <td><strong>{{ teamNames().get(r.team_id) ?? r.team_id }}</strong> @if (r.id === s.featured) { <span class="badge live">VEDETTE</span> }</td>
+                <td><strong>{{ teamNames().get(r.team_id) ?? r.team_id }}</strong> @if (r.id === s.featured) { <span class="badge gold">Vedette</span> }</td>
                 <td>{{ r.mode === 'campaign' ? 'Campagne' : 'Entraînement' }}</td>
                 <td class="num">{{ r.current_level ?? '—' }}</td>
                 <td class="num">{{ r.current_tick }}</td>

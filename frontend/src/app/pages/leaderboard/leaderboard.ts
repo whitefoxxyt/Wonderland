@@ -45,13 +45,16 @@ const MEDALS = ['🥇', '🥈', '🥉'];
   `,
   styles: `
     .scroll { overflow-x: auto; }
-    td { font-size: 18px; }
-    .rank { font-family: var(--pixel); font-size: 14px; width: 48px; }
-    .team { font-weight: 800; }
-    .progress { min-width: 220px; display: flex; align-items: center; gap: 12px; }
-    .progress .count { font-family: var(--pixel); font-size: 12px; color: var(--gold); min-width: 64px; }
+    td { font-size: 16px; }
+    .rank { font-family: var(--pixel); font-size: 14px; width: 56px; color: var(--muted); }
+    .team { font-weight: 600; }
+    .progress { min-width: 240px; display: flex; align-items: center; gap: 12px; }
+    .progress .count { font-family: var(--mono); font-size: 22px; line-height: 1; color: var(--text); min-width: 56px; }
     .progress .bar { flex: 1; }
+    td.num { color: var(--text); }
     tr.top td { background: rgba(242, 193, 78, 0.12); }
+    tr.top td:first-child { box-shadow: inset 4px 0 0 var(--gold); }
+    tr.top .team, tr.top .count { color: var(--gold); }
   `,
 })
 export class LeaderboardPage {

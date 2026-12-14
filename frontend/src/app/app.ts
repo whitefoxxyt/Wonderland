@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { Background } from './background/background';
+
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Background],
   template: `
+    <app-background />
     <header class="topbar">
       <a routerLink="/" class="brand">WONDERLAND</a>
       <nav>
@@ -18,18 +21,33 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   `,
   styles: `
     .topbar {
+      position: sticky; top: 0; z-index: 10;
       display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      padding: 12px 24px; background: #120c1c; border-bottom: 4px solid var(--gold);
+      padding: 12px 24px;
+      background: var(--ink);
+      border-bottom: 4px solid var(--edge);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
     }
-    .brand { font-family: var(--pixel); color: var(--gold); text-decoration: none; font-size: 18px; text-shadow: 3px 3px 0 #7a1020; }
+    .brand {
+      font-family: var(--pixel); font-weight: 700; font-size: 22px;
+      color: var(--gold); text-decoration: none; text-shadow: 3px 3px 0 var(--red-dark);
+      transition: transform var(--ease);
+    }
+    .brand:hover { transform: translate(-1px, -1px); }
     nav { display: flex; gap: 6px; flex-wrap: wrap; }
     nav a {
-      color: var(--text); text-decoration: none; padding: 8px 12px; border-radius: 4px;
-      font-weight: 700; border: 2px solid transparent;
+      font-family: var(--pixel); font-size: 12px; text-transform: uppercase;
+      color: var(--text); text-decoration: none; padding: 7px 12px;
+      border: 3px solid transparent;
+      transition: background var(--ease), border-color var(--ease), color var(--ease);
     }
-    nav a:hover { border-color: var(--muted); }
-    nav a.active { background: var(--gold); color: #1b1226; }
-    main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; }
+    nav a:hover { border-color: var(--edge); background: rgba(74, 58, 102, 0.4); }
+    nav a.active {
+      background: var(--gold); color: var(--ink); border-color: var(--ink);
+      box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25), 3px 3px 0 rgba(0, 0, 0, 0.5);
+    }
+    main { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 28px 16px 72px; }
+    @media (max-width: 640px) { .topbar { padding: 12px 16px; } }
   `,
 })
 export class App {}
