@@ -73,7 +73,9 @@ def test_team_dashboard_requires_token(client):
     assert client.get("/api/teams/me").status_code == 401
     me = client.get("/api/teams/me", headers={"X-Team-Token": TOKEN}).json()
     assert me["unlocked_level"] == 1
-    assert len(me["achievements"]) == 16
+    assert len(me["achievements"]) == me["achievements_total"] == 25
+    assert me["achievements_unlocked"] == 0
+    assert me["active_run"] is None
 
 
 def test_leaderboard_and_achievements_after_a_game(client):
@@ -89,7 +91,9 @@ def test_leaderboard_and_achievements_after_a_game(client):
     board = client.get("/api/leaderboard").json()
     assert board[0]["max_level"] == 1
     catalog = client.get("/api/achievements").json()
-    assert next(a for a in catalog if a["name"] == "Dans le terrier")["teams"] == 1
+    first = next(a for a in catalog if a["hint"].startswith("Tout commence par une chute"))
+    assert first["teams"] == 1
+    assert first["name"] == "???"  # le catalogue public ne dévoile rien
     assert client.get(f"/api/teams/me?token={TOKEN}").json()["unlocked_level"] == 2
 
 

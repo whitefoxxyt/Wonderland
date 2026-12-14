@@ -169,10 +169,9 @@ class BroadcastHub(RunListener):
         if current == previous:
             return
         frame = self._frames.get(current) if current else None
-        self._publish(
-            FEATURED,
-            {"type": "featured", "run_id": current, "team": frame["team"] if frame else None},
-        )
+        message = {"type": "featured", "run_id": current, "team": frame["team"] if frame else None}
+        self._publish(FEATURED, message)
+        self._publish(ALL, message)  # la mosaïque met aussi la vedette en valeur
         if frame is not None:
             self._publish(FEATURED, frame)
 

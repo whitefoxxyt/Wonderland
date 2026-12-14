@@ -1,0 +1,109 @@
+@if (!token()) {
+  <section class="window login">
+    <h1>Administration</h1>
+    <p>Réservé à l'organisation. Le token est celui de <code>WONDERLAND_ADMIN_TOKEN</code>.</p>
+    <form (ngSubmit)="login()">
+      <input name="token" type="password" [(ngModel)]="tokenInput" placeholder="Token admin" aria-label="Token admin" />
+      <button class="primary" type="submit">Entrer</button>
+    </form>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+  </section>
+} @else {
+  <header class="head">
+    <h1>Administration</h1>
+    <button (click)="logout()">Se déconnecter</button>
+  </header>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+  @if (status(); as s) {
+    <section class="controls">
+      <div class="window control">
+        <h3>Nouvelles parties</h3>
+        <p [class.on]="s.accept_runs" class="state">{{ s.accept_runs ? 'Ouvertes' : 'Jeu figé' }}</p>
+        <button (click)="toggleRuns()" [class.danger]="s.accept_runs">{{ s.accept_runs ? 'Figer le jeu' : 'Rouvrir' }}</button>
+      </div>
+      <div class="window control">
+        <h3>Classement public</h3>
+        <p [class.on]="!s.leaderboard_frozen" class="state">{{ s.leaderboard_frozen ? 'Figé (suspense)' : 'En direct' }}</p>
+        <button (click)="toggleFreeze()">{{ s.leaderboard_frozen ? 'Révéler' : 'Figer' }}</button>
+      </div>
+      <div class="window control">
+        <h3>Indices des succès</h3>
+        <p class="state on">{{ s.hint_level >= 2 ? 'Énigme + indice clair' : 'Énigmes seulement' }}</p>
+        @if (s.hint_level >= 2) {
+          <button (click)="hideHints()">Masquer les indices</button>
+        } @else {
+          <button class="primary" (click)="revealHints()">Révéler les indices</button>
+        }
+      </div>
+      <div class="window control">
+        <h3>Annonce sur les écrans</h3>
+        <form (ngSubmit)="announce()" class="inline">
+          <input name="announce" [(ngModel)]="announcement" placeholder="Plus que 15 minutes !" aria-label="Texte de l'annonce" />
+          <button type="submit">Envoyer</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="window">
+      <div class="title-row">
+        <h2>Parties en cours ({{ s.active_runs.length }} / 5)</h2>
+        <button class="danger" (click)="stopAll()" [disabled]="!s.active_runs.length">Tout arrêter</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Équipe</th><th>Mode</th><th class="num">Niveau</th><th class="num">Tick</th>
+              <th class="num">Latence moy.</th><th class="num">Max</th><th class="num">Hors délai</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (r of s.active_runs; track r.id) {
+              <tr [class.featured]="r.id === s.featured">
+                <td><strong>{{ teamNames().get(r.team_id) ?? r.team_id }}</strong> @if (r.id === s.featured) { <span class="badge live">VEDETTE</span> }</td>
+                <td>{{ r.mode === 'campaign' ? 'Campagne' : 'Entraînement' }}</td>
+                <td class="num">{{ r.current_level ?? '—' }}</td>
+                <td class="num">{{ r.current_tick }}</td>
+                <td class="num" [class.warn]="suspicious(r.latency.average_ms, r.latency.timeouts)">{{ r.latency.average_ms }} ms</td>
+                <td class="num">{{ r.latency.max_ms }} ms</td>
+                <td class="num">{{ r.latency.timeouts }}</td>
+                <td class="num"><button class="danger small" (click)="stop(r.id)">Arrêter</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8" class="muted">Aucune partie en cours.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="muted hint">Latence en rouge : temps de réponse anormalement lent, possible jeu à la main.</p>
+    </section>
+
+    <section class="window">
+      <h2>Vrai classement {{ s.leaderboard_frozen ? '(le public voit la version figée)' : '' }}</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>Équipe</th><th class="num">Succès</th><th class="num">Niveau max</th><th class="num">Campagne</th><th class="num">Parties</th></tr></thead>
+          <tbody>
+            @for (row of board(); track row.team_id) {
+              <tr>
+                <td>{{ row.rank }}</td><td>{{ row.team }}</td>
+                <td class="num">{{ row.achievements }}/{{ row.achievements_total }}</td>
+                <td class="num">{{ row.max_level }}</td><td class="num">{{ row.best_campaign_score }}</td>
+                <td class="num">{{ row.runs }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="window danger-zone">
+      <h2>Zone dangereuse</h2>
+      <p>Remise à zéro : efface toutes les parties, succès et progressions (à faire après la répétition générale).</p>
+      <form (ngSubmit)="reset()" class="inline">
+        <input name="confirm" [(ngModel)]="resetConfirm" placeholder="Tapez RESET pour confirmer" aria-label="Confirmation de remise à zéro" />
+        <button class="danger" type="submit" [disabled]="resetConfirm !== 'RESET'">Tout effacer</button>
+      </form>
+    </section>
+  }
+}

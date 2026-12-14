@@ -1,10 +1,9 @@
 """Enregistrement des parties et classement des équipes.
 
-Ordre du classement :
-    1. niveau le plus haut gagné (n'importe quel mode)
-    2. meilleur score de campagne
-    3. points de succès
-    4. départage : qui a atteint son meilleur niveau en premier
+Le but du jeu est de débloquer les 25 succès. Ordre du classement :
+    1. nombre de succès débloqués
+    2. départage : qui a atteint ce nombre en premier (date du dernier succès)
+    3. puis niveau le plus haut gagné, puis meilleur score de campagne
 """
 
 from __future__ import annotations
@@ -16,6 +15,8 @@ from wonderland.runs.listeners import RunListener
 from wonderland.runs.models import RunInfo
 from wonderland.services.achievements import AchievementService
 from wonderland.teams import TeamRegistry
+
+INFINITY = float("inf")
 
 
 class RunRecorder(RunListener):
@@ -31,35 +32,34 @@ class RunRecorder(RunListener):
 def leaderboard(
     db: Database, teams: TeamRegistry, achievements: AchievementService
 ) -> list[dict[str, Any]]:
+    total = len(achievements.achievements)
     rows = []
     for team in teams.all():
         runs = db.runs_for_team(team.id)
         max_level = 0
-        reached_at = float("inf")
         for run in runs:
-            for level in run["levels_completed"]:
-                when = run["ended_at"] or run["started_at"]
-                if level > max_level or (level == max_level and when < reached_at):
-                    max_level, reached_at = level, when
+            max_level = max([max_level, *run["levels_completed"]])
         campaign_scores = [r["score"] for r in runs if r["mode"] == "campaign"]
+        unlocked = db.unlocked_achievements(team.id)
         rows.append(
             {
                 "team_id": team.id,
                 "team": team.name,
+                "achievements": len(unlocked),
+                "achievements_total": total,
+                "last_unlock_at": max(unlocked.values()) if unlocked else None,
+                "achievement_points": achievements.points(team.id),
                 "max_level": max_level,
                 "best_campaign_score": max(campaign_scores, default=0),
-                "achievement_points": achievements.points(team.id),
-                "achievements": len(achievements.unlocked(team.id)),
                 "runs": len(runs),
-                "reached_at": reached_at if max_level else None,
             }
         )
     rows.sort(
         key=lambda r: (
+            -r["achievements"],
+            r["last_unlock_at"] or INFINITY,
             -r["max_level"],
             -r["best_campaign_score"],
-            -r["achievement_points"],
-            r["reached_at"] or float("inf"),
         )
     )
     for rank, row in enumerate(rows, start=1):

@@ -1,0 +1,145 @@
+@if (!token()) {
+  <section class="window login">
+    <h1>Mon équipe</h1>
+    <p>Entrez le token de votre équipe pour suivre votre progression.</p>
+    <form (ngSubmit)="login()">
+      <input name="token" [(ngModel)]="tokenInput" placeholder="Token de l'équipe" autocomplete="off" aria-label="Token de l'équipe" />
+      <button class="primary" type="submit">Entrer</button>
+    </form>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+  </section>
+} @else if (dashboard(); as d) {
+  <header class="head">
+    <h1>{{ d.name }}</h1>
+    <button (click)="logout()">Changer d'équipe</button>
+  </header>
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <!-- Chiffres clés -->
+  <section class="stats">
+    <div class="window stat wide">
+      <span class="label">Succès</span>
+      <span class="value">{{ d.achievements_unlocked }} / {{ d.achievements_total }}</span>
+      <div class="bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="progress()"></span>
+      </div>
+    </div>
+    <div class="window stat">
+      <span class="label">Niveau débloqué</span>
+      <span class="value">{{ d.unlocked_level }} / 5</span>
+    </div>
+    <div class="window stat">
+      <span class="label">Meilleure campagne</span>
+      <span class="value">{{ bestCampaign() }} pts</span>
+    </div>
+    <div class="window stat">
+      <span class="label">Parties jouées</span>
+      <span class="value">{{ d.runs.length }}</span>
+    </div>
+  </section>
+
+  <!-- Partie en cours -->
+  <section class="window live">
+    <h2>Partie en cours @if (run()) { <span class="badge live">EN DIRECT</span> }</h2>
+    @if (run(); as r) {
+      <div class="live-grid">
+        @if (frame(); as f) {
+          <app-game-canvas [frame]="f" [label]="'Partie de ' + d.name" />
+        } @else {
+          <p class="muted">Connexion au direct…</p>
+        }
+        <dl class="run-info">
+          <dt>Mode</dt><dd>{{ r.mode === 'campaign' ? 'Campagne' : 'Entraînement' }}</dd>
+          @if (frame(); as f) {
+            <dt>Niveau</dt><dd>{{ f.level }} — {{ f.level_name }}</dd>
+            <dt>Tick</dt><dd>{{ f.tick }} / {{ f.max_ticks }}</dd>
+            <dt>Vie</dt><dd class="hearts">{{ hearts(f.player.hp, f.player.max_hp) }}</dd>
+            <dt>Arme</dt><dd>{{ f.player.weapon === 'KNIFE' ? 'Couteau' : 'Lance-sucres' }}</dd>
+            <dt>Chapeaux</dt><dd>{{ f.player.hats }}</dd>
+          }
+          <dt>Niveaux réussis</dt><dd>{{ r.levels_completed.join(', ') || 'aucun pour l’instant' }}</dd>
+          <dt>Temps de réponse</dt>
+          <dd>{{ r.latency.average_ms }} ms en moyenne · {{ r.latency.timeouts }} hors délai</dd>
+          @if (r.achievements_unlocked.length) {
+            <dt>Succès de la partie</dt><dd class="gold">{{ r.achievements_unlocked.join(', ') }}</dd>
+          }
+        </dl>
+      </div>
+    } @else {
+      <p class="muted">
+        Aucune partie en cours. Lancez votre bot : il apparaîtra ici en direct.
+        @if (frame()) { Dernière image de la partie précédente : }
+      </p>
+      @if (frame(); as f) { <div class="last"><app-game-canvas [frame]="f" label="Dernière partie" /></div> }
+    }
+  </section>
+
+  <!-- Succès -->
+  <section class="window">
+    <h2>Succès débloqués ({{ unlocked().length }})</h2>
+    @if (unlocked().length) {
+      <ul class="achievements">
+        @for (a of unlocked(); track a.hint) {
+          <li class="card done">
+            <span class="icon" aria-hidden="true">★</span>
+            <div>
+              <strong>{{ a.name }}</strong>
+              <p>{{ a.description }}</p>
+            </div>
+            <span class="points">{{ a.points }} pts</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Aucun pour l'instant. Le premier n'est pas loin : suivez le Lapin Blanc…</p>
+    }
+  </section>
+
+  <section class="window">
+    <h2>Énigmes à résoudre ({{ locked().length }})</h2>
+    <ul class="achievements">
+      @for (a of locked(); track a.hint) {
+        <li class="card">
+          <span class="icon" aria-hidden="true">?</span>
+          <div>
+            <strong>???</strong>
+            <p class="riddle">« {{ a.hint }} »</p>
+            @if (a.extra_hint) { <p class="extra">Indice : {{ a.extra_hint }}</p> }
+          </div>
+          <span class="points">{{ a.points }} pts</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Historique -->
+  <section class="window">
+    <h2>Dernières parties</h2>
+    @if (recentRuns().length) {
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Heure</th><th>Mode</th><th>Résultat</th><th>Niveaux</th><th class="num">Ticks</th><th class="num">Score</th></tr>
+          </thead>
+          <tbody>
+            @for (r of recentRuns(); track r.id) {
+              <tr>
+                <td>{{ time(r.started_at) }}</td>
+                <td>{{ r.mode === 'campaign' ? 'Campagne' : 'Entraînement ' + r.levels[0] }}</td>
+                <td><span class="badge" [class]="statusClass(r.status)">{{ r.status }}</span></td>
+                <td>{{ r.levels_completed.join(', ') || '—' }}</td>
+                <td class="num">{{ r.total_ticks }}</td>
+                <td class="num">{{ r.score }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">Pas encore de partie terminée.</p>
+    }
+  </section>
+} @else {
+  <p class="muted">Chargement…</p>
+  @if (error()) { <p class="error">{{ error() }}</p> <button (click)="logout()">Changer de token</button> }
+}

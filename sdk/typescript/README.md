@@ -27,6 +27,8 @@ node src/run-node.ts --url ws://ADRESSE_DU_SERVEUR:8000 --token VOTRE_TOKEN --le
 4. `ng serve`, puis renseignez l'adresse du serveur et votre token dans le formulaire.
 
 ## Règles du protocole
+- **But du jeu : débloquer les 25 succès** (voir les énigmes sur `http://SERVEUR:8000/equipe`).
+- Une seule partie à la fois par équipe : en lancer une nouvelle remplace la précédente.
 - À chaque tick, `decide` reçoit l'observation et renvoie une action :
   `MOVE_UP`, `MOVE_DOWN`, `MOVE_LEFT`, `MOVE_RIGHT`, `ATTACK`, `SHOOT`, `PARRY`, `WAIT`.
 - Temps de réponse limité (annoncé au début de la partie) : trop lent = `WAIT` imposé.

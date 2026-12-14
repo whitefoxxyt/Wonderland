@@ -93,3 +93,12 @@ def fast_settings(**overrides: Any) -> Settings:
     for key, value in overrides.items():
         setattr(base, key, value)
     return base
+
+
+@pytest.fixture(autouse=True)
+def fixed_campaign_seed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Les campagnes tirent une graine au hasard (anti hard-code). En test, on la fixe :
+    le bot de référence ne gagne pas TOUTES les graines, et un test doit être reproductible."""
+    from wonderland.runs import manager
+
+    monkeypatch.setattr(manager.secrets, "randbelow", lambda _n: 1)

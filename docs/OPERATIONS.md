@@ -11,7 +11,9 @@
    ```
 3. Choisir un token admin (garder-le pour soi).
 4. Distribuer aux équipes : `sdk/python/` ou `sdk/typescript/`, leur token et l'adresse du serveur.
-5. Vérifier que tout est vert : `python -m pytest`.
+5. Construire le front : `cd frontend`, `npm install`, puis `npm run build`.
+6. Vérifier que tout est vert : `python -m pytest`.
+7. Imprimer ou partager `docs/REGLES.md` pour les équipes.
 
 ## 2. Lancer le serveur
 PowerShell :
@@ -19,7 +21,9 @@ PowerShell :
 $env:WONDERLAND_ADMIN_TOKEN = "votre-token-admin"
 uvicorn wonderland.api.app:create_app --factory --host 0.0.0.0 --port 8000
 ```
-- Écran public : `http://IP_DU_SERVEUR:8000/live` (vedette) ou `/live?mode=all` (mosaïque).
+- Écran public : `http://IP_DU_SERVEUR:8000/ecran` (à projeter).
+- Tableau de bord des équipes : `http://IP_DU_SERVEUR:8000/equipe` · classement : `/classement`.
+- Administration : `http://IP_DU_SERVEUR:8000/admin` (tous les boutons des commandes ci-dessous).
 - Documentation de l'API : `http://IP_DU_SERVEUR:8000/docs`.
 - Penser à autoriser le port 8000 dans le pare-feu Windows.
 
@@ -29,7 +33,7 @@ uvicorn wonderland.api.app:create_app --factory --host 0.0.0.0 --port 8000
 | `TICK_TIMEOUT` | 0.3 | secondes max pour répondre à un tick |
 | `CAMPAIGN_TICK_DELAY` | 0.1 | durée mini d'un tick en campagne (lisibilité du direct) |
 | `RUN_COOLDOWN` | 3 | secondes entre deux lancements d'une équipe |
-| `MAX_CONCURRENT_RUNS` | 10 | parties simultanées max |
+| `MAX_CONCURRENT_RUNS` | 5 | parties simultanées max (1 par équipe) |
 | `LIVE_FPS` | 10 | images/s envoyées aux spectateurs par partie |
 | `UNLOCK_ALL` | 0 | 1 = tous les niveaux ouverts en entraînement |
 | `DB_PATH` | wonderland.db | base SQLite |
@@ -41,11 +45,11 @@ Serveur lancé, puis dans un autre terminal :
 ```bash
 python tools/rehearsal.py --url ws://localhost:8000 --teams teams.json
 ```
-10 parties simultanées (une campagne + un entraînement « difficile » par équipe) et 3 écrans spectateurs.
+Une partie par équipe avec des comportements variés (campagnes, bot lent, actions invalides, déconnexion) et 3 écrans spectateurs.
 **Ensuite, remettre à zéro** (voir ci-dessous).
 
 ## 4. Commandes admin pendant l'événement
-Toutes avec l'en-tête `X-Admin-Token`. Exemple PowerShell :
+Le plus simple : la page `/admin` du front. En ligne de commande, toutes les routes prennent l'en-tête `X-Admin-Token`. Exemple PowerShell :
 ```powershell
 $h = @{ "X-Admin-Token" = "votre-token-admin" }
 Invoke-RestMethod http://localhost:8000/api/admin/status -Headers $h

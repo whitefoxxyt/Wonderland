@@ -17,6 +17,8 @@ python bot.py --url ws://ADRESSE_DU_SERVEUR:8000 --token VOTRE_TOKEN --level 1
 - `--mode campaign` : les 5 niveaux à la suite. Une mort termine la campagne.
 
 ## Règles du protocole
+- **But du jeu : débloquer les 25 succès** (voir les énigmes sur `http://SERVEUR:8000/equipe`).
+- Une seule partie à la fois par équipe : en lancer une nouvelle remplace la précédente.
 - À chaque tick, le serveur envoie une observation ; votre `decide` doit renvoyer une action :
   `MOVE_UP`, `MOVE_DOWN`, `MOVE_LEFT`, `MOVE_RIGHT`, `ATTACK`, `SHOOT`, `PARRY`, `WAIT`.
 - Vous avez un temps limité par tick (annoncé au début de la partie). Trop lent = `WAIT` imposé.

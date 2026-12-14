@@ -1,0 +1,43 @@
+:host { display: grid; gap: 16px; }
+
+.login { max-width: 520px; margin: 40px auto; }
+.login form { display: flex; gap: 10px; flex-wrap: wrap; }
+.login input { flex: 1 1 220px; }
+
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.head h1 { margin: 0; }
+
+.stats { display: grid; gap: 16px; grid-template-columns: 2fr repeat(3, 1fr); }
+.stat { display: grid; gap: 6px; align-content: start; }
+.stat .label { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat .value { font-family: var(--pixel); font-size: 18px; color: var(--gold); }
+
+.live h2 { display: flex; align-items: center; gap: 12px; }
+.live-grid { display: grid; grid-template-columns: minmax(0, 520px) 1fr; gap: 24px; align-items: start; }
+.last { max-width: 360px; opacity: 0.75; }
+.run-info { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.run-info dt { color: var(--muted); font-weight: 700; }
+.run-info dd { margin: 0; }
+.hearts { color: #ff6b81; letter-spacing: 2px; font-size: 18px; }
+.gold { color: var(--gold); }
+
+.achievements { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start;
+  padding: 12px; border-radius: 6px; background: rgba(16, 24, 58, 0.6); border: 2px solid rgba(233, 228, 255, 0.25);
+}
+.card p { margin: 4px 0 0; }
+.card.done { border-color: var(--gold); background: rgba(242, 193, 78, 0.12); }
+.icon { font-family: var(--pixel); font-size: 18px; width: 32px; text-align: center; color: var(--muted); }
+.done .icon { color: var(--gold); }
+.riddle { font-style: italic; color: #d9d0ee; }
+.extra { color: var(--blue); font-size: 14px; }
+.points { font-family: var(--pixel); font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+.scroll { overflow-x: auto; }
+
+@media (max-width: 900px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat.wide { grid-column: 1 / -1; }
+  .live-grid { grid-template-columns: 1fr; }
+}

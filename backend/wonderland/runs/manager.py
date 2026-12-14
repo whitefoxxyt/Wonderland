@@ -1,9 +1,9 @@
 """RunManager : qui a le droit de lancer quoi, et suivi des parties en cours.
 
 Règles (décidées pour l'événement) :
-    - par équipe : au plus 1 entraînement + 1 campagne en même temps ;
-      relancer dans le même mode REMPLACE la partie précédente ;
-    - cooldown entre deux lancements d'une équipe dans un même mode ;
+    - UNE partie à la fois par équipe (entraînement OU campagne) : en relancer une
+      REMPLACE la précédente → 5 équipes = 5 parties simultanées au maximum ;
+    - cooldown entre deux lancements d'une même équipe ;
     - plafond global de parties simultanées ;
     - entraînement : seulement sur un niveau déjà débloqué (niveau 1 au départ,
       niveau N+1 débloqué en gagnant le niveau N, en entraînement ou en campagne).
@@ -24,8 +24,6 @@ from wonderland.runs.models import RunInfo, RunMode, RunStatus
 from wonderland.runs.run import BotConnection, Run
 from wonderland.teams import Team
 
-Slot = tuple[str, RunMode]  # (équipe, mode)
-
 
 class RunRejected(Exception):
     """Lancement refusé ; le message est renvoyé tel quel au bot."""
@@ -42,8 +40,8 @@ class RunManager:
         """`unlocked` : niveau max débloqué par équipe (rechargé depuis la base au démarrage)."""
         self.settings = settings
         self._active: dict[str, _ActiveRun] = {}
-        self._slots: dict[Slot, str] = {}
-        self._last_start: dict[Slot, float] = {}
+        self._slots: dict[str, str] = {}  # équipe → partie en cours
+        self._last_start: dict[str, float] = {}
         self._history: dict[str, RunInfo] = {}
         self._unlocked: dict[str, int] = dict(unlocked or {})
         self._listeners: list[RunListener] = []
@@ -62,12 +60,12 @@ class RunManager:
         """Vérifie les règles et réserve la place. Lève RunRejected si refusé."""
         if not self.accept_runs:
             raise RunRejected("Le jeu est figé par l'organisation, patience !")
-        slot = (team.id, mode)
+        slot = team.id
         now = time.monotonic()
         elapsed = now - self._last_start.get(slot, -1e9)
         if elapsed < self.settings.run_cooldown:
             wait = self.settings.run_cooldown - elapsed
-            raise RunRejected(f"Patiente encore {wait:.1f} s avant de relancer en {mode.value}")
+            raise RunRejected(f"Patiente encore {wait:.1f} s avant de relancer une partie")
 
         levels = self._levels_for(team, mode, level)
 
@@ -124,6 +122,10 @@ class RunManager:
     def active_runs(self) -> list[RunInfo]:
         return [a.info for a in self._active.values()]
 
+    def active_run_of(self, team_id: str) -> RunInfo | None:
+        run_id = self._slots.get(team_id)
+        return self._active[run_id].info if run_id in self._active else None
+
     def get(self, run_id: str) -> RunInfo | None:
         active = self._active.get(run_id)
         return active.info if active else self._history.get(run_id)
@@ -151,9 +153,8 @@ class RunManager:
         if info.ended_at is None:
             info.ended_at = time.time()
         self._active.pop(info.id, None)
-        slot = (info.team_id, info.mode)
-        if self._slots.get(slot) == info.id:
-            del self._slots[slot]
+        if self._slots.get(info.team_id) == info.id:
+            del self._slots[info.team_id]
         self._history[info.id] = info
         for won in info.levels_completed:
             self._unlocked[info.team_id] = max(self.unlocked_level(info.team_id), won + 1)

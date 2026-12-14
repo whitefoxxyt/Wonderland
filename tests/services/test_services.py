@@ -71,21 +71,29 @@ def test_campaign_unlocks_expected_achievements(db):
     assert info.status is RunStatus.WON
     assert info.score > 5000
     unlocked = achievements.unlocked(TEAM.id)
-    for expected in ("down_the_rabbit_hole", "late_rabbit", "clean_code", "first_to_court"):
+    for expected in ("down_the_rabbit_hole", "queen_defeated", "end_of_the_tale",
+                     "late_rabbit", "clean_code"):
         assert expected in unlocked
-    assert "Premier à la cour" in info.achievements_unlocked
+    assert "Audience royale" in info.achievements_unlocked
 
     saved = db.runs_for_team(TEAM.id)
     assert saved[0]["score"] == info.score
     assert saved[0]["levels_completed"] == [1, 2, 3, 4, 5]
 
 
-def test_first_to_court_is_unique(db):
+def test_every_team_can_beat_the_queen(db):
     manager, achievements = make_manager(db)
     play(manager, TEAM, RunMode.CAMPAIGN)
     play(manager, OTHER, RunMode.CAMPAIGN)
-    assert "first_to_court" in achievements.unlocked(TEAM.id)
-    assert "first_to_court" not in achievements.unlocked(OTHER.id)
+    assert "queen_defeated" in achievements.unlocked(TEAM.id)
+    assert "queen_defeated" in achievements.unlocked(OTHER.id)
+
+
+def test_there_are_25_achievements_all_with_riddles(db):
+    service = AchievementService(db)
+    assert len(service.achievements) == 25
+    assert len({a.id for a in service.achievements}) == 25
+    assert all(a.hint and a.extra_hint and a.hidden for a in service.achievements)
 
 
 def test_unlocks_survive_a_restart(db):
@@ -150,11 +158,15 @@ def test_knife_is_enough(db):
 
 def test_hidden_achievements_are_masked(db):
     service = AchievementService(db)
+    db.unlock_achievement(TEAM.id, "down_the_rabbit_hole", None)
     view = {a["hint"]: a for a in service.for_team(TEAM.id)}
-    hidden = view["Le Lapin n'a jamais le temps…"]
-    assert hidden["name"] == "???"
-    assert hidden["description"] is None
-    assert view["Suivez le Lapin Blanc."]["name"] == "Dans le terrier"
+    locked = view["Le Lapin consulte sa montre : un quart d'heure, pas une seconde de plus."]
+    assert locked["name"] == "???"
+    assert locked["description"] is None
+    assert locked["extra_hint"] is None  # second indice pas encore révélé
+    unlocked = view["Tout commence par une chute, et un lapin pressé à suivre."]
+    assert unlocked["name"] == "Dans le terrier"
+    assert unlocked["unlocked"] is True
 
 
 # ---------- classement ----------

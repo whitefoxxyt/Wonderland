@@ -6,6 +6,7 @@ import asyncio
 
 import pytest
 from conftest import SILENT, FakeBot, fast_settings, load_reference_bot
+from wonderland.config import Settings
 from wonderland.runs import (
     RunListener,
     RunManager,
@@ -100,8 +101,8 @@ def test_cooldown():
     manager = RunManager(fast_settings(run_cooldown=60))
     manager.prepare(TEAM, RunMode.PRACTICE, 1)
     with pytest.raises(RunRejected, match="Patiente"):
-        manager.prepare(TEAM, RunMode.PRACTICE, 1)
-    manager.prepare(TEAM, RunMode.CAMPAIGN)  # l'autre mode n'est pas concerné
+        manager.prepare(TEAM, RunMode.CAMPAIGN)  # le cooldown vaut pour tous les modes
+    manager.prepare(Team("t2", "Autre", "x"), RunMode.PRACTICE, 1)  # les autres équipes, non
 
 
 def test_same_mode_replaces_previous_run():
@@ -112,11 +113,18 @@ def test_same_mode_replaces_previous_run():
     assert [r.id for r in manager.active_runs()] == [second.id]
 
 
-def test_one_practice_and_one_campaign_in_parallel():
+def test_one_run_per_team_whatever_the_mode():
     manager = RunManager(fast_settings())
-    manager.prepare(TEAM, RunMode.PRACTICE, 1)
-    manager.prepare(TEAM, RunMode.CAMPAIGN)
-    assert len(manager.active_runs()) == 2
+    practice = manager.prepare(TEAM, RunMode.PRACTICE, 1)
+    campaign = manager.prepare(TEAM, RunMode.CAMPAIGN)
+    assert practice.status is RunStatus.REPLACED
+    assert manager.active_runs() == [campaign]
+    assert manager.active_run_of(TEAM.id) is campaign
+
+
+def test_default_cap_is_five_runs():
+    manager = RunManager(Settings())
+    assert manager.settings.max_concurrent_runs == 5
 
 
 def test_global_cap():

@@ -23,9 +23,9 @@ class Settings:
     tick_timeout: float = field(default_factory=lambda: float(_env("TICK_TIMEOUT", "0.3")))
     # Attente minimale entre deux lancements d'une même équipe dans un même mode.
     run_cooldown: float = field(default_factory=lambda: float(_env("RUN_COOLDOWN", "3")))
-    # Plafond global (5 équipes × 1 entraînement + 1 campagne).
+    # Plafond global : une partie à la fois par équipe → 5 pour 5 équipes.
     max_concurrent_runs: int = field(
-        default_factory=lambda: int(_env("MAX_CONCURRENT_RUNS", "10"))
+        default_factory=lambda: int(_env("MAX_CONCURRENT_RUNS", "5"))
     )
     # Fichier des équipes (non versionné : contient les tokens).
     teams_file: Path = field(
@@ -46,5 +46,11 @@ class Settings:
     live_fps: float = field(default_factory=lambda: float(_env("LIVE_FPS", "10")))
     # Token des routes /api/admin (en-tête X-Admin-Token). Vide = routes admin désactivées.
     admin_token: str = field(default_factory=lambda: _env("ADMIN_TOKEN", ""))
+    # Dossier du front Angular construit (servi sur / s'il existe).
+    frontend_dist: str = field(
+        default_factory=lambda: _env(
+            "FRONTEND_DIST", str(PROJECT_ROOT / "frontend" / "dist" / "frontend" / "browser")
+        )
+    )
     # Niveaux de la campagne, dans l'ordre.
     campaign_levels: tuple[int, ...] = (1, 2, 3, 4, 5)

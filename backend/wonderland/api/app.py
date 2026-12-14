@@ -11,7 +11,9 @@ Spectateurs :
     ws://<hôte>:8000/ws/live              partie vedette + moments forts + classement
     ws://<hôte>:8000/ws/live/all          toutes les parties (mosaïque)
     ws://<hôte>:8000/ws/live/run/<run_id> une partie précise
-    http://<hôte>:8000/live               page de test minimale (en attendant le front Angular)
+    http://<hôte>:8000/live               page de test minimale
+
+Front Angular : une fois construit (cd frontend && npm run build), il est servi sur http://<hôte>:8000/
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from wonderland.api.admin import AdminContext, admin_router
 from wonderland.broadcast import ALL, FEATURED, BroadcastHub, run_channel
@@ -149,7 +151,10 @@ def create_app(
             "name": team.name,
             "unlocked_level": manager.unlocked_level(team.id),
             "achievement_points": achievements.points(team.id),
+            "achievements_unlocked": len(achievements.unlocked(team.id)),
+            "achievements_total": len(achievements.achievements),
             "achievements": achievements.for_team(team.id),
+            "active_run": (run.to_dict() if (run := manager.active_run_of(team.id)) else None),
             "runs": db.runs_for_team(team.id),
         }
 
@@ -251,6 +256,20 @@ def create_app(
     @app.websocket("/ws/live/run/{run_id}")
     async def live_run(websocket: WebSocket, run_id: str) -> None:
         await spectate(websocket, run_channel(run_id))
+
+    # ---------- front Angular (après TOUTES les autres routes) ----------
+
+    dist = Path(settings.frontend_dist)
+    if (dist / "index.html").exists():
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def frontend(full_path: str) -> FileResponse:
+            if full_path.split("/", 1)[0] in ("api", "ws", "docs", "redoc", "openapi.json"):
+                raise HTTPException(status_code=404)
+            file = (dist / full_path).resolve()
+            if full_path and file.is_file() and file.is_relative_to(dist.resolve()):
+                return FileResponse(file)
+            return FileResponse(dist / "index.html")  # routes Angular (/equipe, /admin…)
 
     return app
 

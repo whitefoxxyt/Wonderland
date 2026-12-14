@@ -84,7 +84,7 @@ def test_hub_streams_frames_and_end():
     assert frames[0]["team"] == "T1"
     assert frames[0]["grid"][0].startswith("####")
     assert any(m["type"] == "highlight" for m in messages)
-    assert messages[-1]["type"] == "run_end"
+    assert "run_end" in [m["type"] for m in messages[-2:]]  # puis éventuellement « featured »
     assert hub.snapshot(ALL)["runs"] == []  # partie terminée : plus affichée
 
 
@@ -132,7 +132,7 @@ def test_slow_spectator_drops_old_messages():
 
     messages = asyncio.run(scenario())
     assert len(messages) == 5
-    assert messages[-1]["type"] == "run_end"
+    assert "run_end" in [m["type"] for m in messages]
 
 
 # ---------- replays ----------

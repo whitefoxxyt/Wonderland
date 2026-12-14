@@ -1,8 +1,8 @@
 """Répétition générale : simule l'événement contre un serveur qui tourne.
 
-Pour chaque équipe du fichier teams.json : une campagne (bot de référence) ET une partie
-d'entraînement au comportement « difficile » (lent, actions invalides, déconnexion…),
-soit 10 parties simultanées pour 5 équipes, plus quelques écrans spectateurs.
+Une partie par équipe du fichier teams.json (règle du jeu : une partie à la fois par équipe),
+avec des comportements variés : campagnes du bot de référence, bot lent, actions invalides,
+déconnexion… soit 5 parties simultanées pour 5 équipes, plus quelques écrans spectateurs.
 
     python tools/rehearsal.py --url ws://localhost:8000 --teams teams.json
 
@@ -28,7 +28,14 @@ from websockets.exceptions import ConnectionClosed
 
 REFERENCE_BOT = Path(__file__).parent / "bots" / "reference_bot.py"
 MOVES = ["MOVE_UP", "MOVE_DOWN", "MOVE_LEFT", "MOVE_RIGHT"]
-PRACTICE_BEHAVIOURS = ["random", "slow", "invalid", "disconnect", "reference"]
+# (mode, comportement) attribués aux équipes dans l'ordre du fichier
+PLAN = [
+    ("campaign", "reference"),
+    ("practice", "slow"),
+    ("campaign", "reference"),
+    ("practice", "invalid"),
+    ("practice", "disconnect"),
+]
 
 
 def fresh_reference_bot() -> ModuleType:
@@ -119,9 +126,8 @@ async def main() -> None:
 
     jobs = []
     for index, team in enumerate(teams):
-        practice = PRACTICE_BEHAVIOURS[index % len(PRACTICE_BEHAVIOURS)]
-        jobs.append((team["name"], bot(args.url, team["token"], "campaign", "reference")))
-        jobs.append((team["name"], bot(args.url, team["token"], "practice", practice)))
+        mode, behaviour = PLAN[index % len(PLAN)]
+        jobs.append((team["name"], bot(args.url, team["token"], mode, behaviour)))
     print(f"{len(jobs)} parties simultanées, {len(screens)} écrans spectateurs…")
     results = await asyncio.gather(*(job for _, job in jobs))
 
