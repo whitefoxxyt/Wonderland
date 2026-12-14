@@ -9,7 +9,8 @@ Serveur → bot :
     error        : refus de connexion ou message invalide
 
 Bot → serveur :
-    {"type": "action", "tick": 42, "action": "MOVE_UP"}
+    {"type": "action", "tick": 42, "action": "MOVE_UP", "note": "vers la sortie"}
+    `note` est facultative et n'est visible que par l'admin (debug).
     Le champ `tick` doit reprendre celui de l'observation : une réponse en retard
     (tick précédent) est ignorée au lieu d'être appliquée au mauvais moment.
 
@@ -20,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 PROTOCOL_VERSION = 1
 
@@ -77,6 +78,8 @@ class ActionMessage(BaseModel):
     type: Literal["action"] = "action"
     tick: int
     action: str
+    # Note libre du bot (« pourquoi cette action »), visible UNIQUEMENT par l'admin, pour débugger.
+    note: str | None = Field(default=None, max_length=300)
 
 
 def parse_action(raw: Any) -> ActionMessage | None:

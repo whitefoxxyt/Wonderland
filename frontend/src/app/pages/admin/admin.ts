@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api';
 import { storage } from '../../core/live';
 import { AdminStatus, LeaderboardRow } from '../../core/models';
+import { DebugLog } from './debug-log';
 
 const TOKEN_KEY = 'wonderland-admin-token';
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule],
+  imports: [FormsModule, DebugLog],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })

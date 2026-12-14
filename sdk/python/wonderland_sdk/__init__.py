@@ -32,7 +32,9 @@ ACTIONS = (
     "WAIT",
 )
 
-Decide = Callable[[dict[str, Any]], str]
+# decide(obs) renvoie une action ("MOVE_UP"), ou un couple (action, note) :
+# la note explique le choix et n'est visible que par l'organisation (journal de debug admin).
+Decide = Callable[[dict[str, Any]], str | tuple[str, str]]
 
 
 class ServerError(RuntimeError):
@@ -71,9 +73,12 @@ def play(
 
             kind = message.get("type")
             if kind == "observation":
-                action = _safe_decide(decide, message["data"])
+                action, note = _safe_decide(decide, message["data"])
+                payload = {"type": "action", "tick": message["tick"], "action": action}
+                if note:
+                    payload["note"] = note[:300]
                 try:
-                    ws.send(json.dumps({"type": "action", "tick": message["tick"], "action": action}))
+                    ws.send(json.dumps(payload))
                 except ConnectionClosed:
                     pass  # decide() trop lent : la partie est déjà finie, on lit le message de fin
             elif kind == "hello":
@@ -90,11 +95,13 @@ def play(
                 raise ServerError(message["message"])
 
 
-def _safe_decide(decide: Decide, obs: dict[str, Any]) -> str:
+def _safe_decide(decide: Decide, obs: dict[str, Any]) -> tuple[str, str | None]:
     """Un bug dans decide() ne doit pas couper la partie : on joue WAIT et on affiche l'erreur."""
     try:
-        action = decide(obs)
+        result = decide(obs)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
-        return "WAIT"
-    return str(action)
+        return "WAIT", "exception dans decide()"
+    if isinstance(result, tuple):
+        return str(result[0]), (str(result[1]) if len(result) > 1 else None)
+    return str(result), None

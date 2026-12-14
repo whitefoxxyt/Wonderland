@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { Achievement, AdminStatus, LeaderboardRow, TeamDashboard } from './models';
+import { Achievement, AdminStatus, DebugLog, LeaderboardRow, RecentRun, TeamDashboard } from './models';
 
 /** Accès à l'API REST du serveur (mêmes origine et port : proxy en dev, FastAPI en prod). */
 @Injectable({ providedIn: 'root' })
@@ -32,6 +32,16 @@ export class Api {
   adminLeaderboard(token: string): Promise<LeaderboardRow[]> {
     return firstValueFrom(
       this.http.get<LeaderboardRow[]>('/api/admin/leaderboard', this.admin(token)),
+    );
+  }
+
+  adminRecentRuns(token: string): Promise<RecentRun[]> {
+    return firstValueFrom(this.http.get<RecentRun[]>('/api/admin/runs/recent', this.admin(token)));
+  }
+
+  adminRunLog(token: string, runId: string, after = -1): Promise<DebugLog> {
+    return firstValueFrom(
+      this.http.get<DebugLog>(`/api/admin/runs/${runId}/log?after=${after}`, this.admin(token)),
     );
   }
 

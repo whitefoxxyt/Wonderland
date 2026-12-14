@@ -85,3 +85,16 @@ def test_reset_needs_confirmation_and_clears_everything(client):
     assert me["runs"] == []
     assert not any(a["unlocked"] for a in me["achievements"])
     assert client.get("/api/leaderboard").json()[0]["max_level"] == 0
+
+
+def test_debug_log_routes_are_admin_only(client):
+    play_level_1(client)
+    assert client.get("/api/admin/runs/recent").status_code == 401
+    runs = client.get("/api/admin/runs/recent", headers=ADMIN).json()
+    run_id = runs[0]["id"]
+    log = client.get(f"/api/admin/runs/{run_id}/log", headers=ADMIN).json()
+    assert log["status"] == "WON"
+    assert log["entries"][0]["index"] == 0
+    tail = client.get(f"/api/admin/runs/{run_id}/log?after=70", headers=ADMIN).json()["entries"]
+    assert all(e["index"] > 70 for e in tail)
+    assert client.get("/api/admin/runs/nope/log", headers=ADMIN).status_code == 404

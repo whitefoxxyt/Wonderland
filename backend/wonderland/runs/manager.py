@@ -122,6 +122,11 @@ class RunManager:
     def active_runs(self) -> list[RunInfo]:
         return [a.info for a in self._active.values()]
 
+    def recent_runs(self, limit: int = 20) -> list[RunInfo]:
+        """Parties en cours puis terminées récemment (pour le journal de debug admin)."""
+        finished = sorted(self._history.values(), key=lambda r: r.started_at, reverse=True)
+        return [*self.active_runs(), *finished[:limit]]
+
     def active_run_of(self, team_id: str) -> RunInfo | None:
         run_id = self._slots.get(team_id)
         return self._active[run_id].info if run_id in self._active else None

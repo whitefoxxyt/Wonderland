@@ -157,5 +157,11 @@ export type ServerMessage =
   | RunEnd
   | ErrorMessage;
 
+/** Action accompagnée d'une note de debug (visible uniquement par l'organisation). */
+export interface NotedAction {
+  action: Action;
+  note?: string;
+}
+
 /** Votre algorithme : reçoit l'observation, renvoie une action (éventuellement via une Promise). */
-export type Decide = (obs: Observation) => Action | Promise<Action>;
+export type Decide = (obs: Observation) => Action | NotedAction | Promise<Action | NotedAction>;

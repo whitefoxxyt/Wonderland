@@ -94,6 +94,38 @@ export interface AdminStatus {
   active_runs: RunInfo[];
 }
 
+/** Partie listée pour le journal de debug (admin). */
+export interface RecentRun {
+  id: string;
+  team_id: string;
+  mode: 'practice' | 'campaign';
+  status: string;
+  current_level: number | null;
+  current_tick: number;
+  started_at: number;
+}
+
+/** Une ligne du journal de debug : action jouée, note du bot, événements du tick. */
+export interface DebugEntry {
+  index: number;
+  level: number;
+  tick: number;
+  action: string | null;
+  timed_out: boolean;
+  note: string | null;
+  hp: number;
+  x: number;
+  y: number;
+  events: string[];
+}
+
+export interface DebugLog {
+  run_id: string;
+  team_id: string;
+  status: string;
+  entries: DebugEntry[];
+}
+
 export type Facing = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 
 /** Image d'une partie envoyée aux spectateurs (tout est visible, brouillard compris). */

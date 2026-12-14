@@ -41,6 +41,9 @@ class BotConnection(Protocol):
         ...
 
 
+# Événements trop fréquents pour le journal de debug (ils noieraient le reste)
+_QUIET_EVENTS = {"MobMoved", "ProjectileEnded"}
+
 _STATUS_BY_LEVEL_END = {Status.DEAD: RunStatus.DEAD, Status.TIMEOUT: RunStatus.TIMEOUT}
 
 
@@ -106,9 +109,24 @@ class Run:
             await self._send(
                 ObservationMessage(run_id=info.id, level=level, tick=state.tick, data=observe(state))
             )
-            action, timed_out = await self._await_action(state.tick)
+            played_tick = state.tick
+            action, timed_out, note = await self._await_action(state.tick)
             events = self.engine.step(state, action, timed_out=timed_out)
             info.current_tick = state.tick
+            info.debug_log.append(
+                {
+                    "level": level,
+                    "tick": played_tick,
+                    "action": action if not timed_out else None,
+                    "timed_out": timed_out,
+                    "note": note,
+                    "hp": state.player.hp,
+                    "x": state.player.x,
+                    "y": state.player.y,
+                    "events": [e.type for e in events if e.type not in _QUIET_EVENTS],
+                }
+            )
+            info.debug_seq += 1
             self._notify("on_tick", info, state, events)
             # Rythme minimal en campagne (spectateurs) ; sinon on laisse juste tourner les autres parties.
             await asyncio.sleep(max(0.0, delay - (loop.time() - tick_started)))
@@ -126,8 +144,8 @@ class Run:
         info.status = _STATUS_BY_LEVEL_END.get(state.status, RunStatus.DEAD)
         return False
 
-    async def _await_action(self, tick: int) -> tuple[str | None, bool]:
-        """Attend l'action du tick `tick`. Renvoie (action, timed_out)."""
+    async def _await_action(self, tick: int) -> tuple[str | None, bool, str | None]:
+        """Attend l'action du tick `tick`. Renvoie (action, timed_out, note du bot)."""
         loop = asyncio.get_running_loop()
         start = loop.time()
         deadline = start + self.settings.tick_timeout
@@ -144,10 +162,10 @@ class Run:
                 continue  # réponse en retard à une observation précédente : ignorée
             self.info.latency.record(loop.time() - start)
             if message is None or message.tick != tick:
-                return None, False  # message invalide → InvalidAction (compte comme WAIT)
-            return message.action, False
+                return None, False, None  # message invalide → InvalidAction (compte comme WAIT)
+            return message.action, False, message.note
         self.info.latency.timeouts += 1
-        return None, True
+        return None, True, None
 
     def _notify(self, hook: str, *args: Any) -> None:
         for listener in self.listeners:

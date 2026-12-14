@@ -183,3 +183,21 @@ def test_listeners_receive_every_hook():
     assert recorder.calls[0] == "level_start"
     assert recorder.calls[-2:] == ["level_end", "run_end"]
     assert recorder.calls.count("tick") == info.total_ticks
+
+
+def test_debug_log_keeps_actions_and_bot_notes():
+    class NotingBot(FakeBot):
+        async def send(self, message):
+            await super().send(message)
+            if message["type"] == "observation" and not self.inbox.empty():
+                item = self.inbox.get_nowait()
+                item["note"] = "je teste"
+                await self.inbox.put(item)
+
+    info = run(RunManager(fast_settings()), NotingBot(lambda obs: "MOVE_DOWN", disconnect_after=3),
+               RunMode.PRACTICE, level=1)
+    entries = list(info.debug_log)
+    assert [e["action"] for e in entries] == ["MOVE_DOWN"] * 3
+    assert entries[0]["note"] == "je teste"
+    assert info.debug_seq == 3
+    assert "debug_log" not in info.to_dict()  # jamais exposé publiquement

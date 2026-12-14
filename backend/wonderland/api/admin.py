@@ -8,6 +8,8 @@
     POST /api/admin/hints               {"level": 2} révèle le second indice des succès
     POST /api/admin/announce            {"text": "..."} message sur tous les écrans
     POST /api/admin/reset               {"confirm": "RESET"} efface parties, succès et progression
+    GET  /api/admin/runs/recent         parties en cours et récentes (pour choisir un journal)
+    GET  /api/admin/runs/{id}/log       journal de debug d'une partie (actions + notes du bot)
 """
 
 from __future__ import annotations
@@ -71,6 +73,35 @@ def admin_router(ctx: AdminContext) -> APIRouter:
             "hint_level": ctx.achievements.hint_level,
             "featured": ctx.hub.featured,
             "active_runs": [info.to_dict() for info in ctx.manager.active_runs()],
+        }
+
+    @router.get("/runs/recent")
+    def recent_runs() -> list[dict[str, Any]]:
+        return [
+            {
+                "id": r.id,
+                "team_id": r.team_id,
+                "mode": r.mode.value,
+                "status": r.status.value,
+                "current_level": r.current_level,
+                "current_tick": r.current_tick,
+                "started_at": r.started_at,
+            }
+            for r in ctx.manager.recent_runs()
+        ]
+
+    @router.get("/runs/{run_id}/log")
+    def run_log(run_id: str, after: int = -1) -> dict[str, Any]:
+        """Journal de debug. `after` : ne renvoie que les entrées de numéro > after (suivi en direct)."""
+        info = ctx.manager.get(run_id)
+        if info is None:
+            raise HTTPException(404, "Partie inconnue (ou effacée par un redémarrage du serveur)")
+        entries = [{"index": info.debug_seq - len(info.debug_log) + i, **e} for i, e in enumerate(info.debug_log)]
+        return {
+            "run_id": info.id,
+            "team_id": info.team_id,
+            "status": info.status.value,
+            "entries": [e for e in entries if e["index"] > after],
         }
 
     @router.post("/runs/stop-all")

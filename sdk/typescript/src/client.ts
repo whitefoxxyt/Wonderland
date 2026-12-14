@@ -40,14 +40,15 @@ export function play(decide: Decide, options: PlayOptions): Promise<RunEnd> {
 
       switch (message.type) {
         case "observation": {
-          let action;
+          let result;
           try {
-            action = await decide(message.data);
+            result = await decide(message.data);
           } catch (error) {
             console.error("Erreur dans decide() :", error); // la partie continue avec WAIT
-            action = "WAIT";
+            result = { action: "WAIT", note: "exception dans decide()" };
           }
-          ws.send(JSON.stringify({ type: "action", tick: message.tick, action }));
+          const { action, note } = typeof result === "string" ? { action: result, note: undefined } : result;
+          ws.send(JSON.stringify({ type: "action", tick: message.tick, action, ...(note ? { note: note.slice(0, 300) } : {}) }));
           break;
         }
         case "hello":

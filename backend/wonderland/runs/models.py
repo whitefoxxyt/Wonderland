@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+DEBUG_LOG_SIZE = 500
 
 
 class RunMode(Enum):
@@ -69,6 +72,9 @@ class RunInfo:
     kills: int = 0
     score: int = 0
     achievements_unlocked: list[str] = field(default_factory=list)
+    # Journal des derniers ticks (action, note du bot, événements) : réservé à l'admin.
+    debug_log: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=DEBUG_LOG_SIZE))
+    debug_seq: int = 0  # nombre total d'entrées ajoutées (numérote les entrées du journal)
 
     @property
     def levels_completed(self) -> list[int]:
